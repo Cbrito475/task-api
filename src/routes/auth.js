@@ -38,12 +38,12 @@ const authenticate = require('../middleware/auth');
  */
 router.post('/register', async (req, res) => {
   try {
-    const { error, value } = validateRegister(req.body);
-    if (error) {
-      return res.status(400).json({ error: error.details[0].message });
+    const result = validateRegister(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.issues[0].message });
     }
 
-    const { email, username, password, name } = value;
+    const { email, username, password, name } = result.data;
 
     // Check if user exists
     const existingUser = await prisma.user.findFirst({
@@ -116,12 +116,12 @@ router.post('/register', async (req, res) => {
  */
 router.post('/login', async (req, res) => {
   try {
-    const { error, value } = validateLogin(req.body);
-    if (error) {
-      return res.status(400).json({ error: error.details[0].message });
+    const result = validateLogin(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.issues[0].message });
     }
 
-    const { email, password } = value;
+    const { email, password } = result.data;
 
     // Find user
     const user = await prisma.user.findUnique({

@@ -135,12 +135,12 @@ router.get('/:id', authenticate, async (req, res) => {
  */
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { error, value } = validateTask(req.body);
-    if (error) {
-      return res.status(400).json({ error: error.details[0].message });
+    const result = validateTask(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.issues[0].message });
     }
 
-    const { title, description, priority, dueDate } = value;
+    const { title, description, priority, dueDate } = result.data;
 
     const task = await prisma.task.create({
       data: {
@@ -203,7 +203,7 @@ router.put('/:id', authenticate, async (req, res) => {
     const { id } = req.params;
     const { error, value } = validateTaskUpdate(req.body);
     if (error) {
-      return res.status(400).json({ error: error.details[0].message });
+      return res.status(400).json({ error: result.error.issues[0].message });
     }
 
     // Check if task exists and belongs to user
